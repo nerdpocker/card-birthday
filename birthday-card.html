@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Birthday card</title>
+<meta name="claude:search" content="An interactive digital birthday card. The cover swings open, the reader lights the candles on a cake, blows them out to trigger confetti, then reads a personal message. Pink and cream with gold details.">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#ffe3ec;--bg2:#ffd0a8;--ink:#5a1f3a;--paper:#fff8f0;--cover:#ff8fb1;--cover2:#ff6b9a;--gold:#f2b84b;--soft:#ffd6e2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#2a1030;--bg2:#4a1d3f;--ink:#ffe9f0;--paper:#3a1a40;--cover:#d9507f;--cover2:#b83a69;--soft:#5a2a55}}
+:root[data-theme="dark"]{--bg1:#2a1030;--bg2:#4a1d3f;--ink:#ffe9f0;--paper:#3a1a40;--cover:#d9507f;--cover2:#b83a69;--soft:#5a2a55}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{background:var(--bg1) linear-gradient(160deg,var(--bg1),var(--bg2));color:var(--ink);font:17px/1.6 Nunito,sans-serif;text-align:center;overflow-x:hidden}
+button{font:700 1rem Nunito,sans-serif;border:0;cursor:pointer;touch-action:manipulation;color:inherit}
+button:focus:not(:focus-visible){outline:none}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+main{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;perspective:1400px}
+.card{position:relative;width:min(330px,100%)}
+.inside{position:relative;min-height:520px;background:var(--paper);border-radius:6px 18px 18px 6px;box-shadow:0 24px 50px #0004;padding:22px 20px;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.inside h2{font:700 2.4rem/1.1 Gaegu,cursive;color:var(--cover2)}
+.small{font:700 1.2rem Gaegu,cursive;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.cake{width:230px;flex:none;transition:transform .9s cubic-bezier(.65,0,.25,1),margin .9s cubic-bezier(.65,0,.25,1);transform-origin:top center;margin-top:10px}
+.done .cake{transform:scale(.55);margin-bottom:-70px}
+.flame{transform-box:fill-box;transform-origin:50% 100%;transform:scale(0);transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.lit .flame{transform:scale(1);animation:flick .35s ease-in-out infinite alternate}
+.cake{overflow:visible}
+.spk{opacity:0;transition:opacity .6s}
+.lit .spk{opacity:1}
+.sp{transform-box:fill-box;transform-origin:center;animation:twk 1.8s ease-in-out infinite}
+@keyframes twk{50%{transform:scale(.3) rotate(45deg);opacity:.4}}
+@keyframes flick{to{transform:scale(.92,1.1) rotate(4deg)}}
+.glow{opacity:0;transition:opacity .6s}
+.lit .glow{opacity:.55}
+.hint{min-height:3.2em;margin:6px 0 10px;transition:opacity .4s}
+.act{background:var(--cover2);color:#fff;border-radius:99px;padding:12px 28px;box-shadow:0 6px 0 #0002;transition:transform .2s}
+.act:active{transform:translateY(3px)}
+.msg{display:grid;grid-template-rows:0fr;opacity:0;font:700 1.3rem/1.45 Gaegu,cursive;text-align:left;transition:grid-template-rows 1.2s ease .5s,opacity 1s ease .8s,margin-top 1s ease .3s;width:100%}
+.msg>div{overflow:hidden;min-height:0}
+.done .msg{grid-template-rows:1fr;opacity:1;margin-top:18px}
+.done .hint,.done .act{display:none}
+.msg p{margin-bottom:.6em}
+.msg p:first-child{font-size:1.7rem;color:var(--cover2)}
+.msg p:last-child{text-align:right;font-size:1.55rem;color:var(--cover2);margin-bottom:.2em}
+.done .msg p{animation:fadeup .8s ease both}
+@keyframes fadeup{from{opacity:0;transform:translateY(12px)}}
+.again{margin-top:6px;background:none;text-decoration:underline;opacity:.7;font-size:.9rem;display:none}
+.done .again{display:inline-block}
+.cover{position:absolute;inset:0;border-radius:6px 18px 18px 6px;transform-origin:left center;transition:transform 1.3s cubic-bezier(.6,0,.25,1),opacity .5s ease 1s;background:linear-gradient(135deg,var(--cover),var(--cover2));box-shadow:0 24px 50px #0004;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;overflow:hidden;width:100%}
+.opened .cover{transform:rotateY(-125deg);opacity:0;pointer-events:none}
+.cover h1{font:700 3rem/1 Gaegu,cursive;text-shadow:0 3px 0 #0002}
+.cover .tap{font-size:.95rem;opacity:.9;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4;transform:scale(.96)}}
+.balloon{position:absolute;width:46px;height:58px;border-radius:50% 50% 48% 48%;bottom:-80px;animation:rise 7s ease-in infinite;opacity:.9}
+.balloon::after{content:"";position:absolute;left:50%;top:100%;width:1.5px;height:40px;background:#fff9}
+@keyframes rise{to{transform:translateY(-640px) rotate(8deg)}}
+.dots{position:absolute;inset:12px;border:2px dashed #fff8;border-radius:12px;pointer-events:none}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="card" id="card">
+  <section class="inside" id="inside" aria-live="polite">
+    <p class="small">Happy Birthday</p>
+    <h2 id="name"></h2>
+    <svg class="cake" id="cake" viewBox="0 0 220 200" aria-hidden="true">
+      <defs>
+        <radialGradient id="gl"><stop offset="0" stop-color="#ffd66b" stop-opacity=".9"/><stop offset="1" stop-color="#ffd66b" stop-opacity="0"/></radialGradient>
+        <linearGradient id="gf" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff6b3d"/><stop offset="1" stop-color="#ffc94a"/></linearGradient>
+      </defs>
+      <circle cx="110" cy="108" r="92" fill="#cfe6ff"/>
+      <circle class="glow" cx="110" cy="20" r="80" fill="url(#gl)"/>
+      <ellipse cx="110" cy="191" rx="96" ry="7" fill="#0002"/>
+      <ellipse cx="110" cy="181" rx="98" ry="12" fill="#a58bff" stroke="#7a2a52" stroke-width="3"/>
+      <ellipse cx="110" cy="181" rx="84" ry="7" fill="#c9b8ff"/>
+      <rect x="28" y="112" width="164" height="68" rx="24" fill="#ff6fa3"/>
+      <path d="M28 152H192V156Q192 180 168 180H52Q28 180 28 156Z" fill="#f0558f"/>
+      <rect x="28" y="112" width="164" height="68" rx="24" fill="none" stroke="#7a2a52" stroke-width="3"/>
+      <rect x="62" y="72" width="96" height="54" rx="20" fill="#ffb3cf" stroke="#7a2a52" stroke-width="3"/>
+      <path d="M28 134Q28 112 52 112H168Q192 112 192 134Q192 142 184 142Q178 142 176 134Q174 148 164 148Q154 148 152 138Q150 152 138 152Q126 152 124 140Q122 154 110 154Q98 154 96 140Q94 152 82 152Q70 152 68 138Q66 148 56 148Q46 148 44 134Q42 142 36 142Q28 142 28 134Z" fill="#fffaf0" stroke="#7a2a52" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M62 90Q62 72 80 72H140Q158 72 158 90Q158 96 152 96Q147 96 145 90Q143 102 134 102Q125 102 123 92Q121 104 110 104Q99 104 97 92Q95 102 86 102Q77 102 75 90Q73 96 68 96Q62 96 62 90Z" fill="#fffaf0" stroke="#7a2a52" stroke-width="3" stroke-linejoin="round"/>
+      <ellipse cx="84" cy="166" rx="4" ry="5" fill="#5a1f3a"/><circle cx="85.5" cy="164" r="1.5" fill="#fff"/>
+      <ellipse cx="136" cy="166" rx="4" ry="5" fill="#5a1f3a"/><circle cx="137.5" cy="164" r="1.5" fill="#fff"/>
+      <path d="M104 168Q110 175 116 168" stroke="#5a1f3a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="68" cy="173" rx="7" ry="4" fill="#ff6b9a" opacity=".55"/><ellipse cx="152" cy="173" rx="7" ry="4" fill="#ff6b9a" opacity=".55"/>
+      <g transform="translate(76 68)"><path d="M-4 -7L0 -11L4 -7Z" fill="#5bbd7a"/><path d="M0 -7C6 -7 8 -2 6 3C4 8 0 10 0 10C0 10 -4 8 -6 3C-8 -2 -6 -7 0 -7Z" fill="#ff4d6d"/><circle cx="-2" cy="0" r="1" fill="#fff"/><circle cx="2" cy="3" r="1" fill="#fff"/></g>
+      <g transform="translate(144 68)"><path d="M-4 -7L0 -11L4 -7Z" fill="#5bbd7a"/><path d="M0 -7C6 -7 8 -2 6 3C4 8 0 10 0 10C0 10 -4 8 -6 3C-8 -2 -6 -7 0 -7Z" fill="#ff4d6d"/><circle cx="-2" cy="0" r="1" fill="#fff"/><circle cx="2" cy="3" r="1" fill="#fff"/></g>
+      <rect x="92.5" y="40" width="7" height="34" rx="3" fill="#9fd8ff"/><rect x="106.5" y="40" width="7" height="34" rx="3" fill="#ffd66b"/><rect x="120.5" y="40" width="7" height="34" rx="3" fill="#b9a3ff"/>
+      <path d="M96 42V72M110 42V72M124 42V72" stroke="#fff" stroke-opacity=".55" stroke-width="7" stroke-dasharray="3 6"/>
+      <path d="M96 40V36M110 40V36M124 40V36" stroke="#6b4a3a" stroke-width="1.5" stroke-linecap="round"/>
+      <g transform="translate(96 36)"><g class="flame"><path d="M0 0C-5 -7 -4 -13 0 -20C4 -13 5 -7 0 0Z" fill="url(#gf)"/><path d="M0 -1C-2.5 -4 -2 -7 0 -11C2 -7 2.5 -4 0 -1Z" fill="#fff3b0"/></g></g>
+      <g transform="translate(110 36)"><g class="flame" style="animation-delay:-.12s"><path d="M0 0C-5 -7 -4 -13 0 -20C4 -13 5 -7 0 0Z" fill="url(#gf)"/><path d="M0 -1C-2.5 -4 -2 -7 0 -11C2 -7 2.5 -4 0 -1Z" fill="#fff3b0"/></g></g>
+      <g transform="translate(124 36)"><g class="flame" style="animation-delay:-.24s"><path d="M0 0C-5 -7 -4 -13 0 -20C4 -13 5 -7 0 0Z" fill="url(#gf)"/><path d="M0 -1C-2.5 -4 -2 -7 0 -11C2 -7 2.5 -4 0 -1Z" fill="#fff3b0"/></g></g>
+      <g class="spk" transform="translate(30 56)"><path class="sp" d="M0 -7L2 -2L7 0L2 2L0 7L-2 2L-7 0L-2 -2Z" fill="#ffd66b"/></g>
+      <g class="spk" transform="translate(192 40)"><path class="sp" style="animation-delay:-.6s" d="M0 -7L2 -2L7 0L2 2L0 7L-2 2L-7 0L-2 -2Z" fill="#ffd66b"/></g>
+      <g class="spk" transform="translate(198 96)"><path class="sp" style="animation-delay:-1.2s" d="M0 -7L2 -2L7 0L2 2L0 7L-2 2L-7 0L-2 -2Z" fill="#fff"/></g>
+    </svg>
+    <p class="hint" id="hint"></p>
+    <button class="act" id="act"></button>
+    <div class="msg" id="msg"></div>
+    <button class="again" id="again">Play again</button>
+  </section>
+  <button class="cover" id="cover" aria-label="Open the card">
+    <div class="dots"></div>
+    <p class="small" style="color:#fff">It’s your day</p>
+    <h1>Happy<br>Birthday</h1>
+    <p id="to" style="font:700 1.8rem Gaegu,cursive"></p>
+    <p class="tap">Tap to open</p>
+  </button>
+</div>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+// ===== EDIT HERE =====
+const NAME = "Jia";
+const RELATION = "girlfriend"; // change to "boyfriend" if needed
+const FROM = "@gaanggers";
+const MESSAGE = [
+ "Happy birthday, my love!",
+ "Today is all about you, and I just want you to know how lucky I am to have you in my life.",
+ "Thank you for every laugh, every hug, and every little moment that makes me fall for you even more.",
+ "I hope all your wishes come true this year, and I’ll be right here beside you for every one of them.",
+ `With love, ${FROM}`
+];
+// =====================
+
+const $ = id => document.getElementById(id);
+const card = $("card"), inside = $("inside"), act = $("act"), hint = $("hint");
+$("name").textContent = NAME;
+$("to").textContent = "for my " + RELATION;
+$("msg").innerHTML = "<div>" + MESSAGE.map((t,i) => `<p style="animation-delay:${1.1+i*.45}s">${t}</p>`).join("") + "</div>";
+
+// balloons on the cover
+["#ffd66b","#9fd8ff","#fff","#b9a3ff","#ffb02e"].forEach((c,i)=>{
+  const b = document.createElement("i");
+  b.className = "balloon";
+  b.style.cssText = `left:${8+i*19}%;background:${c};animation-delay:-${i*1.4}s;animation-duration:${6+i%3}s`;
+  $("cover").appendChild(b);
+});
+
+let step = 0;
+function setStep(s){
+  step = s;
+  if(s === 0){ inside.classList.remove("lit","done"); hint.textContent = "Your cake is ready."; act.textContent = "Light the candles"; }
+  if(s === 1){ inside.classList.add("lit"); hint.textContent = "Make a wish, then blow them out."; act.textContent = "Blow the candles"; }
+  if(s === 2){ inside.classList.remove("lit"); inside.classList.add("done"); boom(); }
+}
+act.onclick = () => setStep(step + 1);
+$("cake").parentElement.addEventListener("click", e => { if(e.target.closest("svg") && step === 1) setStep(2); });
+$("again").onclick = () => setStep(0);
+$("cover").onclick = () => { card.classList.add("opened"); setStep(0); };
+
+// confetti
+const cv = $("fx"), cx = cv.getContext("2d");
+let parts = [], raf = 0;
+const resize = () => { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; };
+addEventListener("resize", resize); resize();
+function boom(){
+  const cols = ["#ff6b9a","#ffd66b","#9fd8ff","#b9a3ff","#fff","#ff9e5e"], d = devicePixelRatio;
+  for(let i=0;i<150;i++){
+    const a = Math.random()*Math.PI*2, v = (6+Math.random()*10)*d;
+    parts.push({x:cv.width/2,y:cv.height*.45,vx:Math.cos(a)*v,vy:Math.sin(a)*v-6*d,w:(6+Math.random()*6)*d,h:(3+Math.random()*4)*d,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length],life:1});
+  }
+  if(!raf) raf = requestAnimationFrame(tick);
+}
+function tick(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts = parts.filter(p => p.life > 0 && p.y < cv.height + 40);
+  parts.forEach(p => {
+    p.vy += .28*devicePixelRatio; p.vx *= .985; p.vy *= .985;
+    p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life -= .006;
+    cx.save(); cx.globalAlpha = Math.max(p.life,0); cx.translate(p.x,p.y); cx.rotate(p.r);
+    cx.fillStyle = p.c; cx.fillRect(-p.w/2,-p.h/2,p.w,p.h); cx.restore();
+  });
+  raf = parts.length ? requestAnimationFrame(tick) : 0;
+}
+setStep(0);
+</script>
+</body>
+</html>
